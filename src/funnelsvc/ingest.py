@@ -52,16 +52,19 @@ def judge(line):
     if len(stamp_text) != 10 or not stamp_text.isdigit():
         return None, "bad_stamp"
     stamp = int(stamp_text)
+    if not STAMP_LO <= stamp <= STAMP_HI:
+        return None, "bad_stamp"
     if not _SESSION.match(session):
         return None, "bad_session"
     if not step_text.isdigit():
         return None, "bad_step"
     step = int(step_text)
-    if not 0 <= step <= 9:
+    if not 1 <= step <= STEPS:
         return None, "bad_step"
     if not _PLAYER.match(player):
         return None, "bad_player"
-    pass
+    if not isinstance(channel, str) or channel not in CHANNELS:
+        return None, "bad_channel"
     return {
         "stamp": stamp,
         "session": session,

@@ -21,18 +21,27 @@ class Store:
     def get(self, key):
         if key in self._data:
             self.hits += 1
-            return self._data[key]
+            value = self._data.pop(key)
+            self._data[key] = value
+            return [dict(point) for point in value]
         self.misses += 1
         return None
 
     def put(self, key, points):
-        if key not in self._data and len(self._data) > self.capacity:
+        if key in self._data:
+            self._data.pop(key)
+        elif self.capacity <= 0:
+            return
+        elif len(self._data) >= self.capacity:
             oldest = next(iter(self._data))
             del self._data[oldest]
-        self._data[key] = points
+        self._data[key] = [dict(point) for point in points]
 
     def stats(self):
         return {"hits": self.hits, "misses": self.misses, "size": len(self._data)}
 
     def keys(self):
         return list(self._data)
+
+    def __len__(self):
+        return len(self._data)
